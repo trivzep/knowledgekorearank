@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>지식! 코리아 랭크 - 30초 스피드 학습 배틀</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Noto Sans KR Web Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #064e3b 0%, #0f172a 48%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* 글래스모피즘 카드 */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 피버 타임 테두리 글로우 */
+    .fever-active {
+      box-shadow: inset 0 0 0 4px #f59e0b, inset 0 0 48px rgba(245, 158, 11, 0.42);
+      animation: feverPulse 0.65s infinite alternate ease-in-out;
+    }
+
+    @keyframes feverPulse {
+      from {
+        box-shadow: inset 0 0 0 4px #f59e0b, inset 0 0 28px rgba(245, 158, 11, 0.32);
+      }
+      to {
+        box-shadow: inset 0 0 0 6px #10b981, inset 0 0 60px rgba(16, 185, 129, 0.5);
+      }
+    }
+
+    /* 피버 배지 애니메이션 */
+    .fever-badge {
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b);
+      background-size: 200% auto;
+      animation: shine 1.1s linear infinite;
+    }
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+
+    /* 오답 흔들림 */
+    .shake {
+      animation: shakeAnim 0.32s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 0, 0); }
+      20%, 80% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+
+    /* 플로팅 점수 텍스트 */
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.25rem;
+      z-index: 60;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      animation: floatUp 0.65s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.22); }
+    }
+
+    /* 모드 선택 카드 */
+    .mode-card {
+      transition: all 0.16s ease;
+    }
+    .mode-card.selected {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.18);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
+    }
+
+    /* 스크롤바 커스텀 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.5);
+      border-radius: 999px;
+    }
+
+    /* 선택지 버튼 피드백 */
+    .choice-btn {
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start sm:justify-center p-3 sm:p-5">
+
+  <!-- 피버 타임 전체 테두리 오버레이 -->
+  <div id="feverOverlay" class="pointer-events-none fixed inset-0 z-40 transition-opacity duration-200 opacity-0"></div>
+
+  <!-- 메인 컨테이너 -->
+  <main id="appContainer" class="w-full max-w-md mx-auto flex flex-col gap-3.5 z-10">
+
+    <!-- 상단 헤더 -->
+    <header class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 text-xl font-black">
+          🧠
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">
+            지식! 코리아 랭크
+          </h1>
+          <p class="text-[11px] text-emerald-300 font-semibold">듀오링고식 30초 학습 배틀</p>
+        </div>
+      </div>
+
+      <!-- 소리 ON/OFF 토글 -->
+      <button id="soundToggleBtn" type="button"
+        class="px-3 py-1.5 rounded-full glass-card text-xs font-bold text-slate-200 hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5 border border-slate-700/80 cursor-pointer">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">소리 ON</span>
+      </button>
+    </header>
+
+    <!-- 듀오링고식 상단 배지 바: 스트릭 / 주간 리그 / 초기화 타이머 -->
+    <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+      <div class="flex items-center gap-2">
+        <span id="streakBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black">
+          🔥 연속 1일 학습
+        </span>
+        <span id="leagueBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-black">
+          🥉 브론즈 리그
+        </span>
+      </div>
+      <div class="text-right leading-tight">
+        <div class="text-[10px] text-slate-400 font-semibold">리그 마감</div>
+        <div id="weeklyTimer" class="font-mono font-bold text-emerald-300">0일 00:00:00</div>
+      </div>
+    </div>
+
+    <!-- [화면 1] 시작 / 프로필 / 모드 선택 -->
+    <section id="startScreen" class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+      <!-- 프로필 설정 -->
+      <div class="flex flex-col gap-3">
+        <div>
+          <label for="nicknameInput" class="block text-xs font-bold text-slate-300 mb-1">닉네임</label>
+          <input id="nicknameInput" type="text" maxlength="10" placeholder="예: 강남영단어왕"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-semibold placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 transition" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="regionSelect" class="block text-xs font-bold text-slate-300 mb-1">지역 (17개 시/도)</label>
+            <select id="regionSelect"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 transition">
+            </select>
+          </div>
+
+          <div>
+            <label for="groupSelect" class="block text-xs font-bold text-slate-300 mb-1">그룹 / 모임</label>
+            <select id="groupSelect"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-semibold focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 transition">
+              <option value="기본(자유)">기본(자유)</option>
+              <option value="직장인 스터디">직장인 스터디</option>
+              <option value="학교/동창">학교/동창</option>
+              <option value="동네 친구들">동네 친구들</option>
+              <option value="CUSTOM">직접 입력...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customGroupWrapper" class="hidden">
+          <input id="customGroupInput" type="text" maxlength="12" placeholder="그룹명 직접 입력 (예: 개발팀, 3학년 2반)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/60 text-white text-sm font-semibold placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition" />
+        </div>
+      </div>
+
+      <!-- 3가지 마이크로 학습 모드 선택 -->
+      <div>
+        <div class="text-xs font-bold text-slate-300 mb-2">학습 모드 선택</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-mode="VOCAB"
+            class="mode-card selected rounded-2xl p-3 bg-slate-900/80 border border-slate-700/80 text-center flex flex-col items-center gap-1 cursor-pointer">
+            <span class="text-2xl">📘</span>
+            <span class="text-xs font-black text-white">영단어 매칭</span>
+            <span class="text-[10px] text-slate-400">필수·비즈니스</span>
+          </button>
+
+          <button type="button" data-mode="SPELLING"
+            class="mode-card rounded-2xl p-3 bg-slate-900/80 border border-slate-700/80 text-center flex flex-col items-center gap-1 cursor-pointer">
+            <span class="text-2xl">✍️</span>
+            <span class="text-xs font-black text-white">맞춤법 퀴즈</span>
+            <span class="text-[10px] text-slate-400">헷갈리는 표현</span>
+          </button>
+
+          <button type="button" data-mode="MATH"
+            class="mode-card rounded-2xl p-3 bg-slate-900/80 border border-slate-700/80 text-center flex flex-col items-center gap-1 cursor-pointer">
+            <span class="text-2xl">⚡</span>
+            <span class="text-xs font-black text-white">스피드 암산</span>
+            <span class="text-[10px] text-slate-400">두뇌 회전</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 규칙 요약 -->
+      <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-slate-300">
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="font-bold text-emerald-300">제한 시간</div>
+          <div>30초 스프린트</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="font-bold text-amber-300">5콤보 피버</div>
+          <div>점수 2배 획득</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-2 border border-slate-800">
+          <div class="font-bold text-rose-400">오답 패널티</div>
+          <div>-2초 & 오답노트</div>
+        </div>
+      </div>
+
+      <!-- 시작 버튼 -->
+      <button id="startGameBtn" type="button"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 hover:brightness-110 active:scale-[0.98] transition font-black text-base text-white shadow-xl shadow-emerald-500/25 cursor-pointer">
+        학습 배틀 시작하기! (30초)
+      </button>
+    </section>
+
+    <!-- [화면 2] 게임 플레이 화면 -->
+    <section id="gameScreen" class="hidden glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+      <!-- 상단 HUD -->
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <div class="bg-slate-900/90 rounded-2xl p-2.5 text-center border border-slate-800">
+          <div class="text-[10px] font-bold text-slate-400">남은 시간</div>
+          <div id="timeDisplay" class="text-xl sm:text-2xl font-black font-mono text-white leading-tight">30.0</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-2.5 text-center border border-slate-800">
+          <div class="text-[10px] font-bold text-slate-400">점수</div>
+          <div id="scoreDisplay" class="text-xl sm:text-2xl font-black font-mono text-emerald-300 leading-tight">0</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-2xl p-2.5 text-center border border-slate-800">
+          <div class="text-[10px] font-bold text-slate-400">콤보</div>
+          <div id="comboDisplay" class="text-xl sm:text-2xl font-black font-mono text-amber-300 leading-tight">0</div>
+        </div>
+      </div>
+
+      <!-- 타이머 바 -->
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="timeProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-indigo-400 transition-all duration-75 w-full"></div>
+      </div>
+
+      <!-- 모드 / 피버 / 프로필 배지 -->
+      <div class="flex items-center justify-between text-xs px-1">
+        <span id="modeLabelBadge" class="font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+          📘 영단어 매칭
+        </span>
+        <span id="feverBadge" class="hidden px-3 py-0.5 rounded-full text-[11px] font-black text-white fever-badge shadow-md">
+          🔥 피버 타임 x2
+        </span>
+        <span id="profileBadge" class="text-slate-400 font-medium truncate max-w-[130px]">서울 · 기본(자유)</span>
+      </div>
+
+      <!-- 문제 카드 -->
+      <div id="questionBox" class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-5 min-h-[126px] flex flex-col items-center justify-center text-center gap-2">
+        <span id="questionSub" class="text-[11px] font-bold text-indigo-300 uppercase tracking-wide">다음 영단어의 뜻은?</span>
+        <h2 id="questionMain" class="text-2xl sm:text-3xl font-black text-white leading-snug break-keep">
+          -
+        </h2>
+      </div>
+
+      <!-- 선택지 그리드 -->
+      <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- JS로 동적 생성 -->
+      </div>
+
+      <!-- 포기 버튼 -->
+      <div class="flex justify-center">
+        <button id="quitGameBtn" type="button"
+          class="text-xs font-bold text-slate-400 hover:text-slate-200 underline underline-offset-4 transition py-1 cursor-pointer">
+          그만두고 모드 선택으로 돌아가기
+        </button>
+      </div>
+    </section>
+
+    <!-- [화면 3] 결과 및 오답 노트 화면 -->
+    <section id="resultScreen" class="hidden glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+      <div class="text-center space-y-1">
+        <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">TIME OVER</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-white">학습 완료!</h2>
+        <p id="resultMotivation" class="text-xs sm:text-sm font-bold text-amber-300 mt-1"></p>
+      </div>
+
+      <!-- 핵심 지표 3종 -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-slate-900/85 rounded-2xl p-3 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400 font-semibold">최종 점수</div>
+          <div id="finalScore" class="text-2xl font-black font-mono text-white mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/85 rounded-2xl p-3 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400 font-semibold">최대 콤보</div>
+          <div id="finalMaxCombo" class="text-2xl font-black font-mono text-amber-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/85 rounded-2xl p-3 text-center border border-slate-800">
+          <div class="text-[11px] text-slate-400 font-semibold">정답률</div>
+          <div id="finalAccuracy" class="text-2xl font-black font-mono text-emerald-300 mt-0.5">0%</div>
+        </div>
+      </div>
+
+      <!-- 전국 / 지역 / 그룹 순위 -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-indigo-500/15 border border-indigo-400/30 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-indigo-300">전국</div>
+          <div id="rankAllDisplay" class="text-lg font-black text-white mt-0.5">-위</div>
+        </div>
+        <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-2xl p-2.5">
+          <div id="rankRegionLabel" class="text-[11px] font-bold text-emerald-300">지역</div>
+          <div id="rankRegionDisplay" class="text-lg font-black text-white mt-0.5">-위</div>
+        </div>
+        <div class="bg-amber-500/15 border border-amber-400/30 rounded-2xl p-2.5">
+          <div id="rankGroupLabel" class="text-[11px] font-bold text-amber-300 truncate">그룹</div>
+          <div id="rankGroupDisplay" class="text-lg font-black text-white mt-0.5">-위</div>
+        </div>
+      </div>
+
+      <!-- 자동 생성 오답 노트 -->
+      <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+            📒 오답 노트
+          </h3>
+          <span id="wrongCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
+            0문제
+          </span>
+        </div>
+        <div id="wrongNotesList" class="flex flex-col gap-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 액션 버튼 -->
+      <div class="flex flex-col gap-2">
+        <button id="copyShareBtn" type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 hover:brightness-110 active:scale-[0.98] transition font-black text-sm text-white shadow-lg shadow-amber-500/20 cursor-pointer">
+          📋 도발 문구 복사하기
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="retryBtn" type="button"
+            class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition font-bold text-sm text-white cursor-pointer">
+            🔄 다시 도전하기
+          </button>
+          <button id="backToHomeBtn" type="button"
+            class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] transition font-bold text-sm text-slate-200 border border-slate-700 cursor-pointer">
+            🎯 모드 선택
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- [상시 표시] 3단 실시간 리더보드 -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-1.5">
+          🏆 주간 리그 리더보드
+        </h3>
+        <span id="rankingSubtitle" class="text-[11px] text-emerald-300 font-semibold">전국 상위 랭커</span>
+      </div>
+
+      <!-- 탭 전환 -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+        <button data-tab="ALL" class="rank-tab py-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow cursor-pointer">
+          전국
+        </button>
+        <button data-tab="REGION" class="rank-tab py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white cursor-pointer">
+          내 지역
+        </button>
+        <button data-tab="GROUP" class="rank-tab py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white cursor-pointer">
+          내 그룹
+        </button>
+      </div>
+
+      <!-- 내 순위 안내 배너 -->
+      <div id="myRankBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs font-bold text-emerald-200 text-center"></div>
+
+      <!-- 승급/강등 구역 안내 범례 -->
+      <div class="flex items-center justify-between text-[10px] font-bold px-1">
+        <span class="text-emerald-400">▲ 상위 5위: 승급 구역</span>
+        <span class="text-rose-400">▼ 하위 3위: 강등 주의</span>
+      </div>
+
+      <!-- 랭킹 리스트 -->
+      <div id="rankingList" class="flex flex-col gap-1.5 max-h-64 overflow-y-auto custom-scroll pr-1">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 pb-4">
+      모든 학습 기록과 스트릭은 현재 브라우저에 저장됩니다. · 지식! 코리아 랭크
+    </footer>
+  </main>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-emerald-400/50 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+    알림
+  </div>
+
+  <script>
+    /*************************************************************
+     * 1. 상수, 지역 목록, 문제 은행
+     *************************************************************/
+    const REGIONS = [
+      '서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산',
+      '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'
+    ];
+
+    const STORAGE_KEY_PROFILE = 'kkr_profile_v1';
+    const STORAGE_KEY_RECORDS = 'kkr_records_v1';
+    const STORAGE_KEY_STREAK = 'kkr_streak_v1';
+    const GAME_DURATION = 30.0;
+
+    // 1) 영단어 매칭 (일상/비즈니스 필수 영단어 28쌍)
+    const VOCAB_BANK = [
+      { word: 'negotiate', meaning: '협상하다', desc: '비즈니스에서 조건을 조율하며 합의에 이르는 과정' },
+      { word: 'deadline', meaning: '마감 기한', desc: '업무나 과제를 끝내야 하는 최종 날짜/시간' },
+      { word: 'efficient', meaning: '효율적인', desc: '시간과 비용을 적게 들여 좋은 결과를 내는' },
+      { word: 'revenue', meaning: '수익, 매출', desc: '기업이 영업 활동으로 벌어들인 총수입' },
+      { word: 'sustainable', meaning: '지속 가능한', desc: '장기적으로 유지하거나 발전시킬 수 있는' },
+      { word: 'collaborate', meaning: '협력하다', desc: '공동의 목표를 위해 함께 일하다' },
+      { word: 'agenda', meaning: '의제, 안건', desc: '회의에서 논의할 주요 주제 목록' },
+      { word: 'priority', meaning: '우선순위', desc: '다른 것보다 먼저 처리해야 할 중요도' },
+      { word: 'implement', meaning: '실행하다, 구현하다', desc: '계획이나 정책을 실제로 옮겨 행하다' },
+      { word: 'innovative', meaning: '혁신적인', desc: '기존과 전혀 다른 새롭고 창의적인' },
+      { word: 'feedback', meaning: '피드백, 의견', desc: '결과에 대한 반응이나 개선 조언' },
+      { word: 'strategy', meaning: '전략', desc: '목표를 달성하기 위한 장기적인 계획' },
+      { word: 'potential', meaning: '잠재력', desc: '앞으로 발전하거나 실현될 가능성' },
+      { word: 'accurate', meaning: '정확한', desc: '오류나 틀림이 없이 사실에 딱 맞는' },
+      { word: 'resilient', meaning: '회복탄력성이 있는', desc: '어려움에 부딪혀도 빠르게 회복하는' },
+      { word: 'clarify', meaning: '명확히 하다', desc: '모호한 내용을 알기 쉽게 설명하다' },
+      { word: 'consensus', meaning: '합의, 의견 일치', desc: '여러 사람이 공통으로 동의한 결론' },
+      { word: 'flexible', meaning: '유연한', desc: '상황에 맞춰 쉽게 변화하거나 적응하는' },
+      { word: 'benchmark', meaning: '기준점, 벤치마크', desc: '성과를 비교하거나 평가하기 위한 기준' },
+      { word: 'delegate', meaning: '위임하다', desc: '권한이나 업무를 다른 사람에게 맡기다' },
+      { word: 'crucial', meaning: '결정적인, 매우 중요한', desc: '성패를 좌우할 만큼 핵심적인' },
+      { word: 'transparent', meaning: '투명한', desc: '숨김없이 명확하고 솔직하게 공개되는' },
+      { word: 'estimate', meaning: '추정하다, 견적', desc: '대략적인 수치나 비용을 계산하다' },
+      { word: 'allocate', meaning: '배분하다, 할당하다', desc: '예산이나 자원을 나누어 배치하다' },
+      { word: 'milestone', meaning: '중요한 이정표', desc: '프로젝트 진행 과정의 주요 달성 단계' },
+      { word: 'versatile', meaning: '다재다능한', desc: '여러 방면에서 폭넓게 활용할 수 있는' },
+      { word: 'acknowledge', meaning: '인정하다, 확인하다', desc: '사실이나 상대방의 노력을 받아들이다' },
+      { word: 'obstacle', meaning: '장애물', desc: '목표 달성을 방해하는 어려움이나 난관' }
+    ];
+
+    // 2) 맞춤법 퀴즈 (22문항)
+    const SPELLING_BANK = [
+      {
+        q: '이 문제는 내일 다시 고민해 (___) 것 같다.',
+        choices: ['될', '됄'],
+        answer: '될',
+        desc: '"돼"는 "되어"의 줄임말입니다. "되어"로 바꿔 말이 안 되면 "되"를 씁니다.'
+      },
+      {
+        q: '지금 당장 출발해도 (___)?',
+        choices: ['돼', '되'],
+        answer: '돼',
+        desc: '"되어"를 넣어 "출발해도 되어?"가 자연스러우므로 줄임말 "돼"가 맞습니다.'
+      },
+      {
+        q: '사과(___) 배(___) 상관없이 다 맛있어.',
+        choices: ['든지 / 든지', '던지 / 던지'],
+        answer: '든지 / 든지',
+        desc: '선택을 나타낼 때는 "-든지", 과거의 회상을 나타낼 때는 "-던지"를 씁니다.'
+      },
+      {
+        q: '어제 본 영화가 얼마나 재미있(___)!',
+        choices: ['던지', '든지'],
+        answer: '던지',
+        desc: '과거의 경험이나 느낌을 떠올릴 때는 "-던지"가 올바른 표현입니다.'
+      },
+      {
+        q: '팀장(___) 책임을 다하겠습니다.',
+        choices: ['로서', '로써'],
+        answer: '로서',
+        desc: '지위나 신분·자격을 나타낼 때는 "로서", 수단이나 도구를 나타낼 때는 "로써"를 씁니다.'
+      },
+      {
+        q: '대화(___) 오해를 풀어야 합니다.',
+        choices: ['로써', '로서'],
+        answer: '로써',
+        desc: '오해를 푸는 수단/방법을 의미하므로 "로써"가 맞습니다.'
+      },
+      {
+        q: '이 상황에서 (___) 해야 할지 모르겠어.',
+        choices: ['어떻게', '어떡해'],
+        answer: '어떻게',
+        desc: '"어떻게"는 방법·상태를 묻는 부사이고, "어떡해"는 "어떻게 해"의 줄임말입니다.'
+      },
+      {
+        q: '지갑을 두고 왔어, 나 (___)!',
+        choices: ['어떡해', '어떻게'],
+        answer: '어떡해',
+        desc: '"어떻게 해!"의 줄임말인 "어떡해"가 자연스럽습니다.'
+      },
+      {
+        q: '행사가 열리기까지 (___) 남았나요?',
+        choices: ['며칠', '몇일'],
+        answer: '며칠',
+        desc: '"몇일"이라는 표기는 표준어가 아니며, 언제나 "며칠"로 적습니다.'
+      },
+      {
+        q: '시간이 (___) 지나가 버렸네.',
+        choices: ['금세', '금새'],
+        answer: '금세',
+        desc: '"금시에"가 줄어든 말이므로 "금세"가 맞는 표기입니다.'
+      },
+      {
+        q: '그 친구는 참 (___)가 좋다.',
+        choices: ['붙임성', '부침성'],
+        answer: '붙임성',
+        desc: '남과 잘 어울리는 성질은 "붙임성"입니다.'
+      },
+      {
+        q: '기름이 (___) 다 떨어졌다.',
+        choices: ['왠지', '웬지'],
+        answer: '왠지',
+        desc: '"왜인지"의 줄임말은 "왠지"이고, "어찌 된"의 뜻은 "웬"(예: 웬일)입니다.'
+      },
+      {
+        q: '아침부터 (___) 기분이 좋더라.',
+        choices: ['왠지', '웬지'],
+        answer: '왠지',
+        desc: '"왜인지 모르게"라는 뜻이므로 "왠지"가 올바른 표현입니다.'
+      },
+      {
+        q: '오늘은 (___) 일이 잘 풀린다.',
+        choices: ['웬일인지', '왠일인지'],
+        answer: '웬일인지',
+        desc: '"어찌 된 일인지"를 뜻할 때는 "웬일"을 씁니다.'
+      },
+      {
+        q: '건강을 위해 술을 줄이는 게 (___).',
+        choices: ['낫다', '낳다'],
+        answer: '낫다',
+        desc: '보다 좋거나 병이 회복될 때는 "낫다", 아이를 출산할 때는 "낳다"입니다.'
+      },
+      {
+        q: '비가 오려는지 하늘이 (___).',
+        choices: ['으스스하다', '어스스하다'],
+        answer: '으스스하다',
+        desc: '몸이 소름 끼치듯 춥고 쓸쓸한 느낌은 "으스스하다"가 표준어입니다.'
+      },
+      {
+        q: '회의 시간은 (___) 지켜 주세요.',
+        choices: ['반드시', '반듯이'],
+        answer: '반드시',
+        desc: '"꼭, 틀림없이"라는 뜻은 "반드시", 모양이 똑바른 것은 "반듯이"입니다.'
+      },
+      {
+        q: '이 서류는 담당자에게 (___) 주세요.',
+        choices: ['부쳐', '붙여'],
+        answer: '부쳐',
+        desc: '편지나 물건을 보낼 때는 "부치다", 풀 등으로 고정할 때는 "붙이다"입니다.'
+      },
+      {
+        q: '나는 아직도 그날이 (___) 기억난다.',
+        choices: ['새록새록', '새록세록'],
+        answer: '새록새록',
+        desc: '어떤 느낌이나 기억이 거듭 새롭게 떠오를 때는 "새록새록"이 맞습니다.'
+      },
+      {
+        q: '오늘 발표 정말 (___) 했어요!',
+        choices: ['일찍', '일찌기'],
+        answer: '일찍',
+        desc: '"일찌기"는 비표준어이며 "일찍" 또는 "일찍이"가 맞습니다.'
+      },
+      {
+        q: '문제를 (___) 해결할 수 있어서 다행이야.',
+        choices: ['무난히', '무난이'],
+        answer: '무난히',
+        desc: '"-하다"가 붙어 말이 되는 어근(무난하다) 뒤에는 "-히"를 붙입니다.'
+      },
+      {
+        q: '서둘러야 기차를 (___) 않다.',
+        choices: ['놓치지', '놓치 지'],
+        answer: '놓치지',
+        desc: '하나의 동사 어간과 어미이므로 붙여 써야 합니다.'
+      }
+    ];
+
+    // 22명의 현실적인 전국/지역/그룹 더미 랭커
+    const INITIAL_DUMMY_RECORDS = [
+      { id: 'd1', nickname: '강남영단어장인', region: '서울', group: '직장인 스터디', score: 3420, maxCombo: 18, mode: '영단어', isDummy: true },
+      { id: 'd2', nickname: '해운대맞춤법왕', region: '부산', group: '기본(자유)', score: 3180, maxCombo: 16, mode: '맞춤법', isDummy: true },
+      { id: 'd3', nickname: '판교암산치타', region: '경기', group: '직장인 스터디', score: 2990, maxCombo: 15, mode: '암산', isDummy: true },
+      { id: 'd4', nickname: '송파구토익990', region: '서울', group: '기본(자유)', score: 2810, maxCombo: 14, mode: '영단어', isDummy: true },
+      { id: 'd5', nickname: '성심당독서광', region: '대전', group: '학교/동창', score: 2650, maxCombo: 13, mode: '맞춤법', isDummy: true },
+      { id: 'd6', nickname: '동성로두뇌풀가동', region: '대구', group: '동네 친구들', score: 2490, maxCombo: 12, mode: '암산', isDummy: true },
+      { id: 'd7', nickname: '송도비즈니스잉글', region: '인천', group: '직장인 스터디', score: 2340, maxCombo: 11, mode: '영단어', isDummy: true },
+      { id: 'd8', nickname: '한라봉퀴즈왕', region: '제주', group: '기본(자유)', score: 2210, maxCombo: 11, mode: '맞춤법', isDummy: true },
+      { id: 'd9', nickname: '무등산스피드런', region: '광주', group: '학교/동창', score: 2080, maxCombo: 10, mode: '암산', isDummy: true },
+      { id: 'd10', nickname: '수성못국어쌤', region: '대구', group: '기본(자유)', score: 1960, maxCombo: 9, mode: '맞춤법', isDummy: true },
+      { id: 'd11', nickname: '강릉커피스터디', region: '강원', group: '동네 친구들', score: 1840, maxCombo: 9, mode: '영단어', isDummy: true },
+      { id: 'd12', nickname: '전주한옥선비', region: '전북', group: '기본(자유)', score: 1730, maxCombo: 8, mode: '맞춤법', isDummy: true },
+      { id: 'd13', nickname: '천안암산러너', region: '충남', group: '직장인 스터디', score: 1620, maxCombo: 8, mode: '암산', isDummy: true },
+      { id: 'd14', nickname: '청주직지퀴즈', region: '충북', group: '학교/동창', score: 1510, maxCombo: 7, mode: '영단어', isDummy: true },
+      { id: 'd15', nickname: '여수밤바다공부', region: '전남', group: '동네 친구들', score: 1410, maxCombo: 7, mode: '맞춤법', isDummy: true },
+      { id: 'd16', nickname: '울산고래두뇌', region: '울산', group: '직장인 스터디', score: 1310, maxCombo: 6, mode: '암산', isDummy: true },
+      { id: 'd17', nickname: '경주첨성대박사', region: '경북', group: '기본(자유)', score: 1210, maxCombo: 6, mode: '맞춤법', isDummy: true },
+      { id: 'd18', nickname: '창원엔지니어', region: '경남', group: '직장인 스터디', score: 1120, maxCombo: 5, mode: '암산', isDummy: true },
+      { id: 'd19', nickname: '세종호수독서', region: '세종', group: '동네 친구들', score: 1030, maxCombo: 5, mode: '영단어', isDummy: true },
+      { id: 'd20', nickname: '잠실지식탐험가', region: '서울', group: '동네 친구들', score: 940, maxCombo: 4, mode: '영단어', isDummy: true },
+      { id: 'd21', nickname: '분당정자스터디', region: '경기', group: '학교/동창', score: 1780, maxCombo: 8, mode: '영단어', isDummy: true },
+      { id: 'd22', nickname: '광안리암산왕', region: '부산', group: '학교/동창', score: 1890, maxCombo: 9, mode: '암산', isDummy: true }
+    ];
+
+    /*************************************************************
+     * 2. Web Audio API 합성 효과음 엔진
+     *************************************************************/
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.09, volume = 0.12, slideTo = null) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrectSound(combo, fever) {
+      const base = fever ? 580 : 440;
+      const pitch = Math.min(base + combo * 32, 1280);
+      playTone(pitch, fever ? 'triangle' : 'sine', 0.08, 0.13, pitch * 1.25);
+    }
+
+    function playFeverSound() {
+      if (!soundEnabled) return;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'triangle', 0.12, 0.15), i * 50);
+      });
+    }
+
+    function playWrongSound() {
+      playTone(170, 'sawtooth', 0.2, 0.14, 110);
+    }
+
+    function playFinishFanfare() {
+      if (!soundEnabled) return;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'sine', 0.18, 0.14), i * 95);
+      });
+    }
+
+    /*************************************************************
+     * 3. 상태 관리
+     *************************************************************/
+    let profile = { nickname: '', region: '서울', group: '기본(자유)' };
+    let selectedMode = 'VOCAB'; // 'VOCAB' | 'SPELLING' | 'MATH'
+    let records = [];
+    let currentTab = 'ALL';
+    let lastMyRecordId = null;
+    let lastResultStats = null;
+    let streakData = { count: 1, lastDate: '' };
+
+    // 게임 런타임 상태
+    let isPlaying = false;
+    let isTransitioning = false;
+    let timeLeft = GAME_DURATION;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let totalAnswered = 0;
+    let correctCount = 0;
+    let isFever = false;
+    let currentQuestion = null;
+    let wrongNotes = [];
+    let timerInterval = null;
+    let lastTickTime = 0;
+
+    /*************************************************************
+     * 4. DOM 참조
+     *************************************************************/
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const appContainer = document.getElementById('appContainer');
+    const feverOverlay = document.getElementById('feverOverlay');
+
+    const nicknameInput = document.getElementById('nicknameInput');
+    const regionSelect = document.getElementById('regionSelect');
+    const groupSelect = document.getElementById('groupSelect');
+    const customGroupWrapper = document.getElementById('customGroupWrapper');
+    const customGroupInput = document.getElementById('customGroupInput');
+
+    const streakBadge = document.getElementById('streakBadge');
+    const leagueBadge = document.getElementById('leagueBadge');
+    const weeklyTimerEl = document.getElementById('weeklyTimer');
+
+    const timeDisplay = document.getElementById('timeDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const comboDisplay = document.getElementById('comboDisplay');
+    const timeProgressBar = document.getElementById('timeProgressBar');
+    const modeLabelBadge = document.getElementById('modeLabelBadge');
+    const feverBadge = document.getElementById('feverBadge');
+    const profileBadge = document.getElementById('profileBadge');
+    const questionSub = document.getElementById('questionSub');
+    const questionMain = document.getElementById('questionMain');
+    const choicesGrid = document.getElementById('choicesGrid');
+
+    const finalScore = document.getElementById('finalScore');
+    const finalMaxCombo = document.getElementById('finalMaxCombo');
+    const finalAccuracy = document.getElementById('finalAccuracy');
+    const rankAllDisplay = document.getElementById('rankAllDisplay');
+    const rankRegionLabel = document.getElementById('rankRegionLabel');
+    const rankRegionDisplay = document.getElementById('rankRegionDisplay');
+    const rankGroupLabel = document.getElementById('rankGroupLabel');
+    const rankGroupDisplay = document.getElementById('rankGroupDisplay');
+    const resultMotivation = document.getElementById('resultMotivation');
+    const wrongCountBadge = document.getElementById('wrongCountBadge');
+    const wrongNotesList = document.getElementById('wrongNotesList');
+
+    const rankingSubtitle = document.getElementById('rankingSubtitle');
+    const myRankBanner = document.getElementById('myRankBanner');
+    const rankingList = document.getElementById('rankingList');
+    const toastEl = document.getElementById('toast');
+
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    /*************************************************************
+     * 5. 초기화 및 유틸리티
+     *************************************************************/
+    function init() {
+      // 시/도 드롭다운 채우기
+      REGIONS.forEach((reg) => {
+        const opt = document.createElement('option');
+        opt.value = reg;
+        opt.textContent = reg;
+        regionSelect.appendChild(opt);
+      });
+
+      // 프로필 로드
+      try {
+        const savedProfile = localStorage.getItem(STORAGE_KEY_PROFILE);
+        if (savedProfile) {
+          profile = JSON.parse(savedProfile);
+          nicknameInput.value = profile.nickname || '';
+          regionSelect.value = REGIONS.includes(profile.region) ? profile.region : '서울';
+          const presets = ['기본(자유)', '직장인 스터디', '학교/동창', '동네 친구들'];
+          if (presets.includes(profile.group)) {
+            groupSelect.value = profile.group;
+          } else if (profile.group) {
+            groupSelect.value = 'CUSTOM';
+            customGroupWrapper.classList.remove('hidden');
+            customGroupInput.value = profile.group;
+          }
+        }
+      } catch (e) {}
+
+      // 랭킹 기록 로드
+      try {
+        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (savedRecords) {
+          records = JSON.parse(savedRecords);
+        } else {
+          records = [...INITIAL_DUMMY_RECORDS];
+          localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        }
+      } catch (e) {
+        records = [...INITIAL_DUMMY_RECORDS];
+      }
+
+      // 스트릭 로드
+      loadStreak();
+
+      bindEvents();
+      updateLeagueBadge();
+      updateWeeklyTimer();
+      setInterval(updateWeeklyTimer, 1000);
+      renderRanking();
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadStreak() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_STREAK);
+        if (saved) streakData = JSON.parse(saved);
+      } catch (e) {}
+      if (!streakData.count || streakData.count < 1) streakData.count = 1;
+      streakBadge.textContent = `🔥 연속 ${streakData.count}일 학습`;
+    }
+
+    function updateStreakOnFinish() {
+      const today = getTodayString();
+      if (streakData.lastDate === today) return;
+
+      if (streakData.lastDate) {
+        const prev = new Date(streakData.lastDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        streakData.count = (diffDays === 1) ? streakData.count + 1 : 1;
+      } else {
+        streakData.count = 1;
+      }
+      streakData.lastDate = today;
+      localStorage.setItem(STORAGE_KEY_STREAK, JSON.stringify(streakData));
+      streakBadge.textContent = `🔥 연속 ${streakData.count}일 학습`;
+    }
+
+    function updateLeagueBadge() {
+      // 내 최고 기록 기준으로 브론즈/실버/골드/다이아몬드 리그 산정
+      const myScores = records.filter((r) => !r.isDummy).map((r) => r.score);
+      const best = myScores.length ? Math.max(...myScores) : 0;
+
+      if (best >= 2500) {
+        leagueBadge.textContent = '💎 다이아몬드 리그';
+      } else if (best >= 1500) {
+        leagueBadge.textContent = '🥇 골드 리그';
+      } else if (best >= 700) {
+        leagueBadge.textContent = '🥈 실버 리그';
+      } else {
+        leagueBadge.textContent = '🥉 브론즈 리그';
+      }
+    }
+
+    function bindEvents() {
+      // 소리 토글
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+        soundLabel.textContent = soundEnabled ? '소리 ON' : '소리 OFF';
+        if (soundEnabled) playTone(520, 'sine', 0.06, 0.08);
+      });
+
+      // 모드 선택 카드
+      document.querySelectorAll('.mode-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedMode = card.dataset.mode;
+          document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          playTone(460, 'sine', 0.05, 0.06);
+        });
+      });
+
+      // 그룹 직접 입력
+      groupSelect.addEventListener('change', () => {
+        if (groupSelect.value === 'CUSTOM') {
+          customGroupWrapper.classList.remove('hidden');
+          customGroupInput.focus();
+        } else {
+          customGroupWrapper.classList.add('hidden');
+        }
+        syncProfileFromInputs();
+        renderRanking();
+      });
+
+      regionSelect.addEventListener('change', () => {
+        syncProfileFromInputs();
+        renderRanking();
+      });
+
+      customGroupInput.addEventListener('input', () => {
+        syncProfileFromInputs();
+        renderRanking();
+      });
+
+      // 버튼 이벤트
+      document.getElementById('startGameBtn').addEventListener('click', handleStartClick);
+      document.getElementById('retryBtn').addEventListener('click', startGame);
+      document.getElementById('backToHomeBtn').addEventListener('click', showStartScreen);
+      document.getElementById('quitGameBtn').addEventListener('click', () => {
+        stopGameLoop();
+        showStartScreen();
+      });
+      document.getElementById('copyShareBtn').addEventListener('click', copyChallengeText);
+
+      // 랭킹 탭
+      document.querySelectorAll('.rank-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.dataset.tab;
+          document.querySelectorAll('.rank-tab').forEach((b) => {
+            b.className = 'rank-tab py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white cursor-pointer';
+          });
+          btn.className = 'rank-tab py-2 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow cursor-pointer';
+          renderRanking();
+        });
+      });
+    }
+
+    function syncProfileFromInputs() {
+      const nick = nicknameInput.value.trim();
+      const reg = regionSelect.value;
+      const grp = groupSelect.value === 'CUSTOM'
+        ? (customGroupInput.value.trim() || '기본(자유)')
+        : groupSelect.value;
+      profile = {
+        nickname: nick || profile.nickname || '익명학습자',
+        region: reg,
+        group: grp
+      };
+    }
+
+    function handleStartClick() {
+      const nick = nicknameInput.value.trim();
+      if (!nick) {
+        showToast('닉네임을 입력해 주세요! (예: 강남영단어왕)');
+        nicknameInput.focus();
+        return;
+      }
+      if (groupSelect.value === 'CUSTOM' && !customGroupInput.value.trim()) {
+        showToast('그룹명을 입력해 주세요!');
+        customGroupInput.focus();
+        return;
+      }
+      syncProfileFromInputs();
+      profile.nickname = nick;
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
+      startGame();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'pointer-events-none');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function updateWeeklyTimer() {
+      const now = new Date();
+      const day = now.getDay();
+      const daysUntilMonday = day === 0 ? 1 : (8 - day);
+      const nextMonday = new Date(now);
+      nextMonday.setDate(now.getDate() + daysUntilMonday);
+      nextMonday.setHours(0, 0, 0, 0);
+
+      const diff = Math.max(0, nextMonday - now);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+      const m = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+      const s = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      weeklyTimerEl.textContent = `${d}일 ${h}:${m}:${s}`;
+    }
+
+    /*************************************************************
+     * 6. 문제 생성기 (영단어 / 맞춤법 / 스피드 암산)
+     *************************************************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateQuestion() {
+      if (selectedMode === 'VOCAB') {
+        const item = VOCAB_BANK[Math.floor(Math.random() * VOCAB_BANK.length)];
+        const wrongPool = VOCAB_BANK.filter((v) => v.word !== item.word).map((v) => v.meaning);
+        const distractors = shuffleArray(wrongPool).slice(0, 3);
+        const choices = shuffleArray([item.meaning, ...distractors]);
+        return {
+          sub: '다음 영단어의 뜻은?',
+          main: item.word,
+          choices,
+          answer: item.meaning,
+          desc: `${item.word} = ${item.meaning} (${item.desc})`
+        };
+      }
+
+      if (selectedMode === 'SPELLING') {
+        const item = SPELLING_BANK[Math.floor(Math.random() * SPELLING_BANK.length)];
+        return {
+          sub: '빈칸에 알맞은 맞춤법은?',
+          main: item.q,
+          choices: shuffleArray(item.choices),
+          answer: item.answer,
+          desc: item.desc
+        };
+      }
+
+      // MATH (스피드 암산)
+      const opType = Math.floor(Math.random() * 3); // 0:+, 1:-, 2:*
+      let a, b, ans, expr;
+      if (opType === 0) {
+        a = Math.floor(Math.random() * 45) + 12;
+        b = Math.floor(Math.random() * 38) + 9;
+        ans = a + b;
+        expr = `${a} + ${b} = ?`;
+      } else if (opType === 1) {
+        a = Math.floor(Math.random() * 55) + 25;
+        b = Math.floor(Math.random() * (a - 5)) + 4;
+        ans = a - b;
+        expr = `${a} - ${b} = ?`;
+      } else {
+        a = Math.floor(Math.random() * 9) + 3;
+        b = Math.floor(Math.random() * 9) + 3;
+        ans = a * b;
+        expr = `${a} × ${b} = ?`;
+      }
+
+      const choiceSet = new Set([String(ans)]);
+      while (choiceSet.size < 4) {
+        const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        const candidate = ans + offset;
+        if (candidate > 0) choiceSet.add(String(candidate));
+      }
+      return {
+        sub: '빠르게 계산해 보세요!',
+        main: expr,
+        choices: shuffleArray([...choiceSet]),
+        answer: String(ans),
+        desc: `${expr.replace('?', ans)} (정답은 ${ans}입니다.)`
+      };
+    }
+
+    /*************************************************************
+     * 7. 게임 루프 & 상호작용
+     *************************************************************/
+    function getModeDisplayName(mode) {
+      if (mode === 'VOCAB') return '📘 영단어 매칭';
+      if (mode === 'SPELLING') return '✍️ 맞춤법 퀴즈';
+      return '⚡ 스피드 암산';
+    }
+
+    function getModeShortName(mode) {
+      if (mode === 'VOCAB') return '영단어';
+      if (mode === 'SPELLING') return '맞춤법';
+      return '암산';
+    }
+
+    function startGame() {
+      initAudio();
+      playTone(440, 'triangle', 0.08, 0.12, 660);
+
+      isPlaying = true;
+      isTransitioning = false;
+      timeLeft = GAME_DURATION;
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      totalAnswered = 0;
+      correctCount = 0;
+      isFever = false;
+      wrongNotes = [];
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      modeLabelBadge.textContent = getModeDisplayName(selectedMode);
+      profileBadge.textContent = `${profile.region} · ${profile.group}`;
+      setFeverState(false);
+      updateHUD();
+      showNextQuestion();
+
+      stopGameLoop();
+      lastTickTime = performance.now();
+      timerInterval = setInterval(() => {
+        if (!isPlaying) return;
+        const now = performance.now();
+        const delta = (now - lastTickTime) / 1000;
+        lastTickTime = now;
+        timeLeft -= delta;
+
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateHUD();
+          endGame();
+          return;
+        }
+        updateHUD();
+      }, 40);
+    }
+
+    function stopGameLoop() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      setFeverState(false);
+    }
+
+    function showStartScreen() {
+      stopGameLoop();
+      isPlaying = false;
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      renderRanking();
+    }
+
+    function setFeverState(active) {
+      isFever = active;
+      if (active) {
+        feverOverlay.classList.remove('opacity-0');
+        feverOverlay.classList.add('opacity-100', 'fever-active');
+        feverBadge.classList.remove('hidden');
+      } else {
+        feverOverlay.classList.remove('opacity-100', 'fever-active');
+        feverOverlay.classList.add('opacity-0');
+        feverBadge.classList.add('hidden');
+      }
+    }
+
+    function showNextQuestion() {
+      currentQuestion = generateQuestion();
+      questionSub.textContent = currentQuestion.sub;
+      questionMain.textContent = currentQuestion.main;
+
+      // 2지선다(맞춤법) / 4지선다(영단어, 암산) 레이아웃 자동 대응
+      if (currentQuestion.choices.length === 2) {
+        choicesGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+      } else {
+        choicesGrid.className = 'grid grid-cols-2 gap-2.5';
+      }
+
+      choicesGrid.innerHTML = '';
+      currentQuestion.choices.forEach((choiceText) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = choiceText;
+        btn.className = 'choice-btn py-4 px-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/70 text-white font-bold text-sm sm:text-base shadow cursor-pointer break-keep';
+        btn.addEventListener('click', (e) => handleAnswer(btn, choiceText, e));
+        choicesGrid.appendChild(btn);
+      });
+      isTransitioning = false;
+    }
+
+    function spawnFloatText(x, y, text, color) {
+      const el = document.createElement('div');
+      el.className = 'float-score';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = color;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    function handleAnswer(clickedBtn, selectedText, event) {
+      if (!isPlaying || isTransitioning) return;
+      isTransitioning = true;
+      totalAnswered++;
+
+      const isCorrect = selectedText === currentQuestion.answer;
+      const allBtns = choicesGrid.querySelectorAll('button');
+      allBtns.forEach((b) => { b.disabled = true; });
+
+      const rect = clickedBtn.getBoundingClientRect();
+      const fx = event.clientX || (rect.left + rect.width / 2);
+      const fy = event.clientY || rect.top;
+
+      if (isCorrect) {
+        correctCount++;
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+
+        if (combo === 5 && !isFever) {
+          setFeverState(true);
+          playFeverSound();
+          spawnFloatText(window.innerWidth / 2, window.innerHeight * 0.3, '🔥 피버 타임 x2!', '#fbbf24');
+        } else {
+          playCorrectSound(combo, isFever);
+        }
+
+        const earned = (120 + Math.min(combo * 15, 180)) * (isFever ? 2 : 1);
+        score += earned;
+
+        clickedBtn.className = 'choice-btn py-4 px-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-500/30 break-keep';
+        spawnFloatText(fx, fy, `+${earned}`, isFever ? '#fbbf24' : '#6ee7b7');
+      } else {
+        playWrongSound();
+        combo = 0;
+        if (isFever) setFeverState(false);
+
+        timeLeft = Math.max(0, timeLeft - 2.0);
+        wrongNotes.push({
+          question: currentQuestion.main,
+          userPick: selectedText,
+          correctAnswer: currentQuestion.answer,
+          desc: currentQuestion.desc
+        });
+
+        clickedBtn.className = 'choice-btn py-4 px-3 rounded-2xl bg-rose-600 border-2 border-rose-300 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-500/30 break-keep';
+        allBtns.forEach((b) => {
+          if (b.textContent === currentQuestion.answer) {
+            b.className = 'choice-btn py-4 px-3 rounded-2xl bg-emerald-600/80 border-2 border-emerald-300 text-white font-black text-sm sm:text-base break-keep';
+          }
+        });
+
+        appContainer.classList.remove('shake');
+        void appContainer.offsetWidth;
+        appContainer.classList.add('shake');
+        spawnFloatText(fx, fy, '-2.0초', '#fb7185');
+      }
+
+      updateHUD();
+
+      setTimeout(() => {
+        if (!isPlaying) return;
+        if (timeLeft <= 0) {
+          endGame();
+        } else {
+          showNextQuestion();
+        }
+      }, isCorrect ? 220 : 480);
+    }
+
+    function updateHUD() {
+      timeDisplay.textContent = timeLeft.toFixed(1);
+      timeDisplay.className = timeLeft <= 5
+        ? 'text-xl sm:text-2xl font-black font-mono text-rose-400 animate-pulse leading-tight'
+        : 'text-xl sm:text-2xl font-black font-mono text-white leading-tight';
+
+      scoreDisplay.textContent = score.toLocaleString();
+      comboDisplay.textContent = combo;
+
+      const pct = Math.max(0, (timeLeft / GAME_DURATION) * 100);
+      timeProgressBar.style.width = `${pct}%`;
+    }
+
+    function endGame() {
+      isPlaying = false;
+      stopGameLoop();
+      playFinishFanfare();
+      updateStreakOnFinish();
+
+      const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+      // 기록 저장
+      const newRecord = {
+        id: 'u_' + Date.now(),
+        nickname: profile.nickname,
+        region: profile.region,
+        group: profile.group,
+        score,
+        maxCombo,
+        mode: getModeShortName(selectedMode),
+        isDummy: false
+      };
+      lastMyRecordId = newRecord.id;
+      records.push(newRecord);
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+      updateLeagueBadge();
+
+      // 순위 계산
+      const allStats = getRankStats(records, newRecord.id);
+      const regionStats = getRankStats(records.filter((r) => r.region === profile.region), newRecord.id);
+      const groupStats = getRankStats(records.filter((r) => r.group === profile.group), newRecord.id);
+
+      lastResultStats = {
+        score,
+        maxCombo,
+        accuracy,
+        all: allStats,
+        region: regionStats,
+        group: groupStats
+      };
+
+      // 결과 화면 렌더링
+      finalScore.textContent = score.toLocaleString();
+      finalMaxCombo.textContent = maxCombo;
+      finalAccuracy.textContent = `${accuracy}%`;
+      rankAllDisplay.textContent = `${allStats.rank}위`;
+      rankRegionLabel.textContent = profile.region;
+      rankRegionDisplay.textContent = `${regionStats.rank}위`;
+      rankGroupLabel.textContent = profile.group;
+      rankGroupDisplay.textContent = `${groupStats.rank}위`;
+
+      if (regionStats.rank === 1) {
+        resultMotivation.textContent = `🎉 대단해요! ${profile.region} 1위를 차지했어요!`;
+      } else {
+        resultMotivation.textContent = `🔥 ${profile.region} ${regionStats.rank}위! 1위까지 ${regionStats.gapToFirst.toLocaleString()}점 남았어요!`;
+      }
+
+      renderWrongNotes();
+
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      renderRanking();
+    }
+
+    function renderWrongNotes() {
+      wrongCountBadge.textContent = `${wrongNotes.length}문제`;
+      wrongNotesList.innerHTML = '';
+
+      if (wrongNotes.length === 0) {
+        wrongNotesList.innerHTML = `
+          <div class="text-center py-4 text-xs font-bold text-emerald-300">
+            ✨ 완벽해요! 틀린 문제가 하나도 없습니다!
+          </div>
+        `;
+        return;
+      }
+
+      wrongNotes.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-slate-800/80 border border-slate-700/80 p-3 text-xs space-y-1';
+        card.innerHTML = `
+          <div class="font-bold text-white break-keep">${escapeHtml(item.question)}</div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">내 답: ${escapeHtml(item.userPick)}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">정답: ${escapeHtml(item.correctAnswer)}</span>
+          </div>
+          <div class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(item.desc)}</div>
+        `;
+        wrongNotesList.appendChild(card);
+      });
+    }
+
+    /*************************************************************
+     * 8. 랭킹 계산 및 렌더링
+     *************************************************************/
+    function sortByScoreDesc(list) {
+      return [...list].sort((a, b) => b.score - a.score || b.maxCombo - a.maxCombo);
+    }
+
+    function getRankStats(list, targetId) {
+      const sorted = sortByScoreDesc(list);
+      const idx = sorted.findIndex((r) => r.id === targetId);
+      const rank = idx === -1 ? sorted.length : idx + 1;
+      const firstScore = sorted.length > 0 ? sorted[0].score : score;
+      const myScore = idx === -1 ? 0 : sorted[idx].score;
+      const gapToFirst = Math.max(0, firstScore - myScore);
+      return { rank, total: sorted.length, gapToFirst, firstScore };
+    }
+
+    function renderRanking() {
+      let filtered = [];
+      let titleText = '';
+
+      if (currentTab === 'ALL') {
+        filtered = sortByScoreDesc(records);
+        titleText = '전국 상위 랭커';
+      } else if (currentTab === 'REGION') {
+        filtered = sortByScoreDesc(records.filter((r) => r.region === profile.region));
+        titleText = `${profile.region} 랭킹`;
+      } else {
+        filtered = sortByScoreDesc(records.filter((r) => r.group === profile.group));
+        titleText = `${profile.group} 랭킹`;
+      }
+
+      rankingSubtitle.textContent = `${titleText} (${filtered.length}명)`;
+
+      // 내 순위 배너
+      const myIdx = filtered.findIndex((r) => r.id === lastMyRecordId);
+      if (myIdx !== -1) {
+        const myRank = myIdx + 1;
+        const firstScore = filtered[0].score;
+        const gap = Math.max(0, firstScore - filtered[myIdx].score);
+        myRankBanner.classList.remove('hidden');
+        myRankBanner.textContent = myRank === 1
+          ? `👑 현재 ${titleText} 1위! 승급 구역을 지키세요!`
+          : `내 ${titleText} ${myRank}위! (1위까지 ${gap.toLocaleString()}점 남음)`;
+      } else {
+        myRankBanner.classList.add('hidden');
+      }
+
+      rankingList.innerHTML = '';
+      if (filtered.length === 0) {
+        rankingList.innerHTML = `
+          <div class="text-center py-6 text-xs text-slate-400">
+            아직 이 그룹의 기록이 없습니다.<br />첫 번째 1위가 되어보세요!
+          </div>
+        `;
+        return;
+      }
+
+      const displayList = filtered.slice(0, 22);
+      const totalShown = displayList.length;
+
+      displayList.forEach((item, index) => {
+        const rank = index + 1;
+        const isMe = item.id === lastMyRecordId;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+
+        // 승급 구역(상위 5위) / 강등 구역(하위 3위, 8명 이상일 때) 표시
+        let zoneBorder = 'border-slate-800/80';
+        if (rank <= 5) zoneBorder = 'border-l-4 border-l-emerald-400 border-y-slate-800/80 border-r-slate-800/80';
+        else if (totalShown >= 8 && rank > totalShown - 3) zoneBorder = 'border-l-4 border-l-rose-400 border-y-slate-800/80 border-r-slate-800/80';
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs transition ${
+          isMe
+            ? 'bg-emerald-600/30 border-emerald-400 text-white shadow-md'
+            : `bg-slate-900/75 ${zoneBorder} text-slate-200`
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 text-center font-black ${rank <= 3 ? 'text-base' : 'text-slate-400'}">${medal}</span>
+            <div class="min-w-0">
+              <div class="font-bold truncate flex items-center gap-1.5">
+                <span>${escapeHtml(item.nickname)}</span>
+                ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[9px] font-black">나</span>' : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(item.region)} · ${escapeHtml(item.group)} · ${escapeHtml(item.mode || '퀴즈')}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <div class="font-mono font-black text-sm ${isMe ? 'text-amber-300' : 'text-emerald-300'}">${item.score.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-500">최대 ${item.maxCombo}콤보</div>
+          </div>
+        `;
+        rankingList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************
+     * 9. 도발 문구 복사 (iFrame 호환 execCommand 폴백)
+     *************************************************************/
+    function copyChallengeText() {
+      if (!lastResultStats) return;
+      const { region, group } = profile;
+      const { score: s, region: regStat } = lastResultStats;
+      const modeName = getModeShortName(selectedMode);
+
+      const text = regStat.rank === 1
+        ? `[지식! 코리아 랭크 - ${modeName}] ${region} 1위 달성! (${s.toLocaleString()}점 / ${group}) 내 기록 깰 수 있으면 도전해봐! 🔥`
+        : `[지식! 코리아 랭크 - ${modeName}] ${region} ${regStat.rank}위 달성! 1위까지 ${regStat.gapToFirst.toLocaleString()}점 남음 (${s.toLocaleString()}점). 나보다 잘할 수 있으면 도전해봐! ⚡`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('도발 문구가 복사되었습니다! 친구들에게 공유해 보세요 🔥');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 다시 시도해 주세요.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 초기화 실행
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
